@@ -776,6 +776,14 @@ function getVerse(bookName, chapterNum, verseNum) {
   return text.trim();
 }
 // Build a section with dropdowns and table
+function configureChoiceLayout(container, choices) {
+  container.classList.toggle("alphabetical-columns", choices.length >= 9);
+  container.classList.toggle("four-columns", choices.length >= 46);
+  if (choices.length >= 9) {
+    choices.sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true }));
+  }
+}
+
 function buildSection(section, index) {
   const mainSelect = section.querySelector(".mainTopicSelect");
   const subSelect = section.querySelector(".subTopicSelect");
@@ -915,6 +923,7 @@ if (!chapter || !versePart) return [];
   rows = results.flat();
 
   const mainTopics = [...new Set(rows.map(r => r.MainTopic))];
+configureChoiceLayout(mainTopicChoices, mainTopics);
   mainTopics.forEach(t => {
   const opt = document.createElement("option");
   opt.value = t;
@@ -968,6 +977,7 @@ bookSelect.style.display = "none";
     // Create blooming Sub-topic choices
 subTopicChoices.replaceChildren();
 
+configureChoiceLayout(subTopicChoices, subs);
 subs.forEach(s => {
   const opt = document.createElement("option");
   opt.value = s;
@@ -1003,7 +1013,7 @@ document.getElementById("scripture-announcement").textContent =
 
 // Show blooming choices instead of the dropdown
 subSelect.style.display = "none";
-subTopicChoices.style.display = mainSelect.value ? "flex" : "none";
+subTopicChoices.style.display = mainSelect.value ? "" : "none";
  // Show the chosen Main Topic as a clickable breadcrumb
 breadcrumbs.replaceChildren();
 
@@ -1012,7 +1022,7 @@ if (mainSelect.value) {
   clearBreadcrumbsFrom(0);
 
   mainSelect.style.display = "none";
-mainTopicChoices.style.display = "flex";
+mainTopicChoices.style.display = "";
 subTopicChoices.style.display = "none";
       bookChoices.style.display = "none";
   subSelect.style.display = "none";
@@ -1045,6 +1055,7 @@ subTopicChoices.style.display = "none";
     // Create blooming Book choices
 bookChoices.replaceChildren();
 
+configureChoiceLayout(bookChoices, books);
 books.forEach(b => {
   const opt = document.createElement("option");
   opt.value = b;
@@ -1080,14 +1091,14 @@ choice.setAttribute("aria-label",
 
 // Show blooming Books instead of the dropdown
 bookSelect.style.display = "none";
-bookChoices.style.display = subSelect.value ? "flex" : "none";
+bookChoices.style.display = subSelect.value ? "" : "none";
  // Turn the selected Sub-topic into a clickable breadcrumb
 if (subSelect.value) {
   addBreadcrumb(subSelect.value, () => {
   clearBreadcrumbsFrom(1);
 
   subSelect.style.display = "none";
-subTopicChoices.style.display = "flex";
+subTopicChoices.style.display = "";
   bookSelect.style.display = "none";
       bookChoices.style.display = "none";
 
@@ -1188,7 +1199,7 @@ if (bookSelect.value && (event.isTrusted || event.detail?.bloomingChoice)) {
   clearBreadcrumbsFrom(2);
 
   bookSelect.style.display = "none";
-bookChoices.style.display = "flex";
+bookChoices.style.display = "";
   bookSelect.value = "";
 
   versePanel.style.display = "none";

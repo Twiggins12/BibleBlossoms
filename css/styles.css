@@ -115,7 +115,7 @@ header h2 {
   width: 100%; }
 
 .card {
-  background: linear-gradient(to bottom, #e6e6fa, #f7f3ff); /* subtle gradient */
+  background: linear-gradient(to bottom, #f5edda, #faf6ed);
   border-radius: 15px;
   text-align: center;
   display: flex;
@@ -132,7 +132,7 @@ header h2 {
   font-size: 2em;  /* increase title size */
   letter-spacing: 1px;
   margin: 10px 0;
-  color: #4b0082;
+  color: #356f73;
   white-space: nowrap;
 }
 .card h3::after {
@@ -140,7 +140,7 @@ header h2 {
   display: block;
   width: 40px;
   height: 3px;
-  background: linear-gradient(to right, #ffd700, #b8860b);
+  background: linear-gradient(to right, #e6d5ab, #b49654);
   margin: 10px auto;
   border-radius: 2px;
 }

@@ -30,13 +30,37 @@
 <style>
 .life-link-choices.alphabetical-columns {
   display: block;
-  column-count: 3;
+  column-count: 1;
   column-gap: 24px;
   width: 100%;
   box-sizing: border-box;
 }
+.life-link-choices.alphabetical-columns:not(.two-columns):not(.three-columns):not(.four-columns):not(.five-columns) {
+  max-width: 320px;
+  margin-inline: auto;
+}
+.life-link-choices.alphabetical-columns.two-columns {
+  column-count: 2;
+}
+.life-link-choices.alphabetical-columns.three-columns {
+  column-count: 3;
+}
 .life-link-choices.alphabetical-columns.four-columns {
   column-count: 4;
+}
+.life-link-choices.alphabetical-columns.five-columns {
+  column-count: 5;
+}
+/* Widen only when a five-column list is visible. */
+#sections-container .accordion-content:has(.five-columns:not([style*="display: none"])) {
+  max-width: 1100px;
+  width: 100%;
+}
+@media (max-width: 1100px) {
+  .life-link-choices.alphabetical-columns.five-columns { column-count: 4; }
+}
+@media (max-width: 900px) {
+  .life-link-choices.alphabetical-columns.five-columns { column-count: 3; }
 }
 .life-link-choices.alphabetical-columns .life-link-choice {
   display: block;
@@ -48,14 +72,37 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 768px) {
-  .life-link-choices.alphabetical-columns,
-  .life-link-choices.alphabetical-columns.four-columns { column-count: 2; }
+  .life-link-choices.alphabetical-columns.two-columns,
+  .life-link-choices.alphabetical-columns.three-columns,
+  .life-link-choices.alphabetical-columns.four-columns,
+  .life-link-choices.alphabetical-columns.five-columns { column-count: 2; }
 }
 @media (max-width: 480px) {
   .life-link-choices.alphabetical-columns,
-  .life-link-choices.alphabetical-columns.four-columns { column-count: 1; }
+  .life-link-choices.alphabetical-columns.two-columns,
+  .life-link-choices.alphabetical-columns.three-columns,
+  .life-link-choices.alphabetical-columns.four-columns,
+  .life-link-choices.alphabetical-columns.five-columns { column-count: 1; }
 }
 
+/* Plain location labels, not navigation links */
+.life-link-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  color: #4b0082;
+  font: 600 1.15rem Arial, sans-serif;
+  text-align: center;
+  margin: 8px auto;
+}
+.life-link-location + .life-link-location::before {
+  content: "›";
+  margin-right: 6px;
+  color: #356f73;
+}
+.life-link-breadcrumbs:empty { display: none; }
 /* Clear step-by-step navigation */
 .life-link-back {
   display: block;
@@ -824,9 +871,12 @@ function getVerse(bookName, chapterNum, verseNum) {
 }
 // Build a section with dropdowns and table
 function configureChoiceLayout(container, choices) {
-  container.classList.toggle("alphabetical-columns", choices.length >= 9);
-  container.classList.toggle("four-columns", choices.length >= 46);
-  if (choices.length >= 9) {
+  container.classList.add("alphabetical-columns");
+  container.classList.toggle("two-columns", choices.length >= 6 && choices.length <= 8);
+  container.classList.toggle("three-columns", choices.length >= 9 && choices.length <= 45);
+  container.classList.toggle("four-columns", choices.length >= 46 && choices.length <= 80);
+  container.classList.toggle("five-columns", choices.length >= 81);
+  if (choices.length > 1) {
     choices.sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base", numeric: true }));
   }
 }
@@ -846,6 +896,7 @@ bookSelect.style.display = "none";
 const breadcrumbs = document.createElement("div");
 breadcrumbs.className = "life-link-breadcrumbs";
 breadcrumbs.setAttribute("aria-label", "Current Scripture selections");
+const backActions = new WeakMap();
 
 const dropdownColumn = section.querySelector(".dropdown-column");
 dropdownColumn.prepend(breadcrumbs);
@@ -853,13 +904,13 @@ const backButton = document.createElement("button");
 backButton.type = "button";
 backButton.className = "life-link-back";
 function updateBackButton() {
-  const count = breadcrumbs.querySelectorAll(".life-link-crumb").length;
+  const count = breadcrumbs.querySelectorAll(".life-link-location").length;
   backButton.textContent = ["← Back to Categories", "← Back to Main Topics", "← Back to Subtopics", "← Back to Books"][Math.min(count, 3)];
 }
 backButton.addEventListener("click", () => {
-  const crumbs = breadcrumbs.querySelectorAll(".life-link-crumb");
+  const crumbs = breadcrumbs.querySelectorAll(".life-link-location");
   if (crumbs.length) {
-    crumbs[crumbs.length - 1].click();
+    backActions.get(crumbs[crumbs.length - 1])?.();
     backButton.focus();
   } else {
     const heading = section.querySelector(".accordion-heading");
@@ -895,20 +946,19 @@ bookChoices.setAttribute("aria-label", "Choose a Book");
 bookChoices.style.display = "none";
 
 subTopicChoices.after(bookChoices);
-// Create a clickable breadcrumb
+// Show a plain location label and retain its Back action privately.
 function addBreadcrumb(label, onClick) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "life-link-crumb";
-  button.textContent = label;
-  button.addEventListener("click", onClick);
-  breadcrumbs.appendChild(button);
+  const location = document.createElement("span");
+  location.className = "life-link-location";
+  location.textContent = label;
+  backActions.set(location, onClick);
+  breadcrumbs.appendChild(location);
   updateBackButton();
 }
 
 // Remove breadcrumbs from a selected step onward
 function clearBreadcrumbsFrom(step) {
-  const buttons = breadcrumbs.querySelectorAll(".life-link-crumb");
+  const buttons = breadcrumbs.querySelectorAll(".life-link-location");
 
   buttons.forEach((button, index) => {
     if (index >= step) {
@@ -1083,7 +1133,7 @@ document.getElementById("scripture-announcement").textContent =
 // Show blooming choices instead of the dropdown
 subSelect.style.display = "none";
 subTopicChoices.style.display = mainSelect.value ? "" : "none";
- // Show the chosen Main Topic as a clickable breadcrumb
+ // Show the chosen Main Topic as a location label
 breadcrumbs.replaceChildren();
 updateBackButton();
 
@@ -1163,7 +1213,7 @@ choice.setAttribute("aria-label",
 // Show blooming Books instead of the dropdown
 bookSelect.style.display = "none";
 bookChoices.style.display = subSelect.value ? "" : "none";
- // Turn the selected Sub-topic into a clickable breadcrumb
+ // Show the selected Sub-topic as a location label
 if (subSelect.value) {
   addBreadcrumb(subSelect.value, () => {
   clearBreadcrumbsFrom(1);
@@ -1264,7 +1314,7 @@ setTimeout(() => {
     `Scripture verses for ${selectedBook} are ready. Use heading navigation to find the chapter, then read the verses.`;
 }, 500);
       
-  // Turn the selected Book into a clickable breadcrumb
+  // Show the selected Book as a location label
 if (bookSelect.value && (event.isTrusted || event.detail?.bloomingChoice)) {
     clearBreadcrumbsFrom(2);
   addBreadcrumb(bookSelect.value, () => {

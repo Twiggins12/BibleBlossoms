@@ -25,6 +25,38 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/life_link.css">
 
+
+<!-- Adaptive layout revision 2 -->
+<style>
+.life-link-choices.alphabetical-columns {
+  display: block;
+  column-count: 3;
+  column-gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.life-link-choices.alphabetical-columns.four-columns {
+  column-count: 4;
+}
+.life-link-choices.alphabetical-columns .life-link-choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  break-inside: avoid;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 768px) {
+  .life-link-choices.alphabetical-columns,
+  .life-link-choices.alphabetical-columns.four-columns { column-count: 2; }
+}
+@media (max-width: 480px) {
+  .life-link-choices.alphabetical-columns,
+  .life-link-choices.alphabetical-columns.four-columns { column-count: 1; }
+}
+</style>
+
 </head>
 
 <body>

@@ -55,6 +55,21 @@
   .life-link-choices.alphabetical-columns,
   .life-link-choices.alphabetical-columns.four-columns { column-count: 1; }
 }
+
+/* Clear step-by-step navigation */
+.life-link-back {
+  display: block;
+  margin: 10px auto;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #356f73;
+  color: white;
+  font: bold 16px Arial, sans-serif;
+  cursor: pointer;
+}
+.life-link-back:hover { background: #28575b; }
+.life-link-back:focus-visible { outline: 3px solid #b49654; outline-offset: 3px; }
 </style>
 
 </head>
@@ -834,6 +849,26 @@ breadcrumbs.setAttribute("aria-label", "Current Scripture selections");
 
 const dropdownColumn = section.querySelector(".dropdown-column");
 dropdownColumn.prepend(breadcrumbs);
+const backButton = document.createElement("button");
+backButton.type = "button";
+backButton.className = "life-link-back";
+function updateBackButton() {
+  const count = breadcrumbs.querySelectorAll(".life-link-crumb").length;
+  backButton.textContent = ["← Back to Categories", "← Back to Main Topics", "← Back to Subtopics", "← Back to Books"][Math.min(count, 3)];
+}
+backButton.addEventListener("click", () => {
+  const crumbs = breadcrumbs.querySelectorAll(".life-link-crumb");
+  if (crumbs.length) {
+    crumbs[crumbs.length - 1].click();
+    backButton.focus();
+  } else {
+    const heading = section.querySelector(".accordion-heading");
+    if (section.classList.contains("accordion-open")) heading.click();
+    heading.focus();
+  }
+});
+breadcrumbs.before(backButton);
+updateBackButton();
     
 // Container for blooming Main Topic choices
 const mainTopicChoices = document.createElement("div");
@@ -868,6 +903,7 @@ function addBreadcrumb(label, onClick) {
   button.textContent = label;
   button.addEventListener("click", onClick);
   breadcrumbs.appendChild(button);
+  updateBackButton();
 }
 
 // Remove breadcrumbs from a selected step onward
@@ -879,6 +915,7 @@ function clearBreadcrumbsFrom(step) {
       button.remove();
     }
   });
+  updateBackButton();
 }
     
   let rows = [];
@@ -1048,10 +1085,12 @@ subSelect.style.display = "none";
 subTopicChoices.style.display = mainSelect.value ? "" : "none";
  // Show the chosen Main Topic as a clickable breadcrumb
 breadcrumbs.replaceChildren();
+updateBackButton();
 
 if (mainSelect.value) {
   addBreadcrumb(mainSelect.value, () => {
   clearBreadcrumbsFrom(0);
+  mainSelect.value = "";
 
   mainSelect.style.display = "none";
 mainTopicChoices.style.display = "";
@@ -1128,6 +1167,7 @@ bookChoices.style.display = subSelect.value ? "" : "none";
 if (subSelect.value) {
   addBreadcrumb(subSelect.value, () => {
   clearBreadcrumbsFrom(1);
+  subSelect.value = "";
 
   subSelect.style.display = "none";
 subTopicChoices.style.display = "";

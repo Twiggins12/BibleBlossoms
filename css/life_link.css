@@ -570,4 +570,41 @@ header h3 {
   .verse-row td {
     overflow-wrap: anywhere;
   }
+  /* Alphabetical columns for long Life Link lists */
+
+.life-link-choices.alphabetical-columns {
+  display: block;
+  column-count: 3;
+  column-gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.life-link-choices.four-columns {
+  column-count: 4;
+}
+
+.alphabetical-columns .life-link-choice {
+  display: block;
+  width: 100%;
+  text-align: left;
+  break-inside: avoid;
+  padding: 4px 8px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+/* Tablet layout */
+@media (max-width: 768px) {
+  .life-link-choices.alphabetical-columns {
+    column-count: 2;
+  }
+}
+
+/* Small phone layout */
+@media (max-width: 480px) {
+  .life-link-choices.alphabetical-columns {
+    column-count: 1;
+  }
+}
 }

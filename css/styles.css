@@ -217,7 +217,7 @@ header h2 {
   display: inline-block;
   margin: 0 25px;
   text-decoration: none;
-  color: #4b0082;
+  color: #356f73;
 }
 
 .site-footer a:hover {
@@ -231,6 +231,6 @@ header h2 {
   margin-top: 10px;
   letter-spacing: 1px;
   opacity: 0.9;
-  color: #4b0082;
+color: #356f73;
   text-align: right;
 }

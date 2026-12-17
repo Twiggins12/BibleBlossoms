@@ -50,13 +50,13 @@ header h1 {
   font-family: 'Lobster', cursive;
   margin: 0;
   font-size: 3em;
-  color: #4b0082;
+  color: #356f73;
 }
 
 header h2 {
   margin: 5px 0 0 0;
   font-size: 1.5em;
-  color: #4b0082;
+  color: #356f73;
 }
 
 #domain-top-left {
@@ -64,12 +64,12 @@ header h2 {
   top: 10px;
   left: 20px;
   font-weight: bold;
-  color: #4b0082;
+ color: #356f73;
 }
 
 #domain-top-left a {
   text-decoration: none;
-  color: #4b0082;
+ color: #356f73;
   font-weight: bold;
 }
 
@@ -213,11 +213,8 @@ header h2 {
   background: linear-gradient(to bottom, #e6d5ab, #f5edda);
 }
 
-  background: linear-gradient(to top, #ffe680, #f7f3ff 85%);
-}
-
 .site-footer a {
-  display: inline-block;     /* 👈 forces row layout */
+  display: inline-block;
   margin: 0 25px;
   text-decoration: none;
   color: #4b0082;

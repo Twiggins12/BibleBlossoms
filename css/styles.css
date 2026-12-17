@@ -184,8 +184,9 @@ header h2 {
 }
 
 .pdf-preview {
+  width: 95%;
+  max-width: 1000px;
   margin: 30px auto;
-  max-width: 800px;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 8px 20px rgba(0,0,0,0.15);
